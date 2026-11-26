@@ -22,7 +22,7 @@ class GitHubService:
             "User-Agent": "PrettyEasy-GitHub-Analyzer",
         }
         if self.token:
-            self.headers["Authorization"] = f"token {self.token}"
+            self.headers["Authorization"] = f"Bearer {self.token.strip()}"
     
     async def _get_with_auth_fallback(
         self, client: httpx.AsyncClient, url: str, timeout: float = 10.0
