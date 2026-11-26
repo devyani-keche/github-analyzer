@@ -3,13 +3,14 @@ GitHub Repository Analyzer - FastAPI Backend
 Main application entry point
 """
 
+from dotenv import load_dotenv
+
+# Load local .env before importing modules that read environment variables.
+load_dotenv()
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routes import analyzer, export
-from dotenv import load_dotenv
-
-# Load environment variables
-load_dotenv()
 
 # Initialize FastAPI app
 app = FastAPI(
