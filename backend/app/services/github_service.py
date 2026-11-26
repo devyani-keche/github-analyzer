@@ -17,11 +17,26 @@ class GitHubService:
         self.base_url = "https://api.github.com"
         self.token = token_manager.get_github_token()
         self.headers = {
-            "Accept": "application/vnd.github.v3+json",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "PrettyEasy-GitHub-Analyzer",
         }
         if self.token:
             self.headers["Authorization"] = f"token {self.token}"
     
+    async def _get_with_auth_fallback(
+        self, client: httpx.AsyncClient, url: str, timeout: float = 10.0
+    ):
+        """Retry public GitHub reads without a token if the configured token is invalid."""
+        response = await client.get(url, headers=self.headers, timeout=timeout)
+        if response.status_code == 401 and "Authorization" in self.headers:
+            public_headers = {
+                key: value for key, value in self.headers.items()
+                if key.lower() != "authorization"
+            }
+            response = await client.get(url, headers=public_headers, timeout=timeout)
+        return response
+
     def parse_github_url(self, repo_url: str) -> Tuple[str, str]:
         """
         Extract owner and repo name from GitHub URL
@@ -61,7 +76,7 @@ class GitHubService:
         
         async with httpx.AsyncClient() as client:
             try:
-                response = await client.get(url, headers=self.headers, timeout=10.0)
+                response = await self._get_with_auth_fallback(client, url, timeout=10.0)
                 
                 if response.status_code == 404:
                     return "No README found"
@@ -77,7 +92,12 @@ class GitHubService:
                 if e.response.status_code == 403:
                     raise HTTPException(
                         status_code=403,
-                        detail="GitHub API rate limit exceeded or repository is private"
+                        detail="GitHub API rate limit exceeded. Check the rate-limit headers or try again later."
+                    )
+                if e.response.status_code == 401:
+                    raise HTTPException(
+                        status_code=502,
+                        detail="GitHub rejected GITHUB_TOKENS. Replace it with a valid token or remove it for public repositories."
                     )
                 raise HTTPException(
                     status_code=e.response.status_code,
@@ -104,12 +124,12 @@ class GitHubService:
         
         async with httpx.AsyncClient() as client:
             try:
-                response = await client.get(url, headers=self.headers, timeout=10.0)
+                response = await self._get_with_auth_fallback(client, url, timeout=10.0)
                 
                 # Try 'master' if 'main' doesn't exist
                 if response.status_code == 404:
                     url = f"{self.base_url}/repos/{owner}/{repo}/git/trees/master?recursive=1"
-                    response = await client.get(url, headers=self.headers, timeout=10.0)
+                    response = await self._get_with_auth_fallback(client, url, timeout=10.0)
                 
                 response.raise_for_status()
                 data = response.json()
@@ -143,7 +163,7 @@ class GitHubService:
         
         async with httpx.AsyncClient() as client:
             try:
-                response = await client.get(url, headers=self.headers, timeout=10.0)
+                response = await self._get_with_auth_fallback(client, url, timeout=10.0)
                 response.raise_for_status()
                 data = response.json()
                 
