@@ -101,7 +101,7 @@ async def analyze_repository(request: AnalyzeRepoRequest):
         # -------------------------
         # Step 3: LLM call
         # -------------------------
-        logger.info("Calling Groq LLM...")
+        logger.info("Calling Gemini LLM...")
         llm_response = await llm_service.generate_analysis(
             system_prompt=system_prompt,
             user_prompt=user_prompt
@@ -243,6 +243,8 @@ Question:
 
         return {"answer": answer}
 
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Chat error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Chat error: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Chat failed: {str(e)}")
