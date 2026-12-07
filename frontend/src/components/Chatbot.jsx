@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { API_BASE_URL } from '../services/api';
 
 function Chatbot({ results }) {
   const [messages, setMessages] = useState([
@@ -28,7 +29,7 @@ function Chatbot({ results }) {
     setLoading(true);
 
     try {
-      const response = await fetch('https://github-analyzer-ciky.onrender.com/api/chat', {
+      const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
