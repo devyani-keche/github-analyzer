@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import InputForm from './components/InputForm';
 import ResultsDisplay from './components/ResultsDisplay';
 import LoadingSpinner from './components/LoadingSpinner';
+import { API_BASE_URL } from './services/api';
 
 function App() {
   const [loading, setLoading] = useState(false);
@@ -14,7 +15,7 @@ function App() {
     setResults(null);
 
     try {
-      const response = await fetch('https://github-analyzer-ciky.onrender.com/api/analyze-repo', {
+      const response = await fetch(`${API_BASE_URL}/api/analyze-repo`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -95,7 +96,7 @@ function App() {
 
         {/* Footer */}
         <footer className="text-center mt-16 text-gray-400 text-sm">
-          <p>Powered by Groq AI & GitHub API</p>
+          <p>Powered by Google Gemini & GitHub API</p>
           <p className="mt-2">Built with FastAPI + React</p>
         </footer>
       </div>
