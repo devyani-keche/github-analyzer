@@ -48,11 +48,18 @@ def extract_json_from_llm(text: str) -> dict:
         raise ValueError("Empty LLM response")
 
     # Remove markdown code fences
-    cleaned = re.sub(r"```json|```", "", text).strip()
+    cleaned = re.sub(r"```(?:json)?|```", "", text).strip()
 
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError as e:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end > start:
+            try:
+                return json.loads(cleaned[start : end + 1])
+            except json.JSONDecodeError:
+                pass
         logger.error(f"Failed to parse LLM JSON: {cleaned}")
         raise ValueError(f"Invalid JSON returned by LLM: {str(e)}")
 
@@ -104,10 +111,11 @@ async def analyze_repository(request: AnalyzeRepoRequest):
         logger.info("Calling Gemini LLM...")
         llm_response = await llm_service.generate_analysis(
             system_prompt=system_prompt,
-            user_prompt=user_prompt
+            user_prompt=user_prompt,
+            response_mime_type="application/json",
         )
 
-        logger.info(f"Raw LLM response: {llm_response}")
+        logger.info("Gemini response received")
 
         # -------------------------
         # Step 4: Parse LLM JSON
