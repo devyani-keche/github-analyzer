@@ -26,7 +26,7 @@ function LoadingSpinner() {
           {[
             '📦 Fetching repository data from GitHub',
             '🔍 Extracting key files and structure',
-            '🤖 Running AI analysis with Groq LLM',
+            '🤖 Running AI analysis with Gemini',
             '✨ Generating interview materials',
           ].map((step, index) => (
             <div
