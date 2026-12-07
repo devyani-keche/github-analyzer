@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import TabView from './TabView';
 import Chatbot from './Chatbot';
+import { API_BASE_URL } from '../services/api';
 
 function ResultsDisplay({ results, onReset }) {
   const [activeTab, setActiveTab] = useState('explanation');
@@ -33,7 +34,7 @@ function ResultsDisplay({ results, onReset }) {
 
   const downloadAsDocx = async () => {
     try {
-      const response = await fetch('https://github-analyzer-ciky.onrender.com/api/export-docx', {
+      const response = await fetch(`${API_BASE_URL}/api/export-docx`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(results),
@@ -55,7 +56,7 @@ function ResultsDisplay({ results, onReset }) {
 
   const downloadAsPdf = async () => {
     try {
-      const response = await fetch('https://github-analyzer-ciky.onrender.com/api/export-pdf', {
+      const response = await fetch(`${API_BASE_URL}/api/export-pdf`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(results),
